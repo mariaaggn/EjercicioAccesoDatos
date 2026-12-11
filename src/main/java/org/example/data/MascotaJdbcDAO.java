@@ -4,9 +4,12 @@ import org.example.models.MascotaJdbc;
 
 import javax.sql.DataSource;
 import java.sql.*;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -140,6 +143,30 @@ public class MascotaJdbcDAO implements DAO<MascotaJdbc> {
         }
 
         return Optional.empty();
+    }
+
+    /**
+     * Importe total facturado por cada mascota (0 si no tiene visitas).
+     *
+     * @return cada mascota con su importe total
+     */
+    public Map<MascotaJdbc, BigDecimal> facturacionPorMascota() {
+        String sql = "select m.*, coalesce(sum(v.importe), 0) as total " +
+                     "from mascota m left join visita v on v.mascota_id = m.id " +
+                     "group by m.id order by m.id";
+        Map<MascotaJdbc, BigDecimal> facturacion = new LinkedHashMap<>();
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement pst = conn.prepareStatement(sql);
+             ResultSet rs = pst.executeQuery()) {
+            while (rs.next()) {
+                facturacion.put(mapper(rs), rs.getBigDecimal("total"));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return facturacion;
     }
 
     /* Métodos auxiliares */
