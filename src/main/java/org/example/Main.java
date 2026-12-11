@@ -63,5 +63,21 @@ public class Main {
         Mascota ficha = hibernateService.buscarFichaCompleta(1);
         System.out.println(ficha);
         ficha.getVisitas().forEach(System.out::println);
+
+        System.out.println("=== H8 moverVisita ===");
+        Mascota coco = new Mascota();
+        coco.setNombre("Coco");
+        coco.setEspecie("Gato");
+        System.out.println(hibernateService.guardarMascotaConVisitas(coco));
+
+        System.out.println(hibernateService.moverVisita(1, 2));
+
+        Mascota fichaLuna = hibernateService.buscarFichaCompleta(1);
+        System.out.println(fichaLuna);
+        fichaLuna.getVisitas().forEach(System.out::println);
+
+        Mascota fichaCoco = hibernateService.buscarFichaCompleta(2);
+        System.out.println(fichaCoco);
+        fichaCoco.getVisitas().forEach(System.out::println);
     }
 }

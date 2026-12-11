@@ -93,4 +93,61 @@ public class HibernateService {
             throw ex;
         }
     }
+
+    /**
+     * H8. Pasa una visita de su mascota original a otra mascota.
+     *
+     * @param idVisita         id de la visita a mover
+     * @param idMascotaDestino id de la mascota que recibe la visita
+     * @return mensaje con la visita movida
+     */
+    public String moverVisita(Integer idVisita, Integer idMascotaDestino) {
+
+        if (idVisita == null || idMascotaDestino == null) {
+            throw new IllegalArgumentException("Los ids no pueden ser nulos");
+        }
+
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            Optional<Visita> optVisita = vRepo.findById(idVisita);
+            if (optVisita.isEmpty()) {
+                throw new IllegalArgumentException("No existe la visita con id: " + idVisita);
+            }
+
+            Optional<Mascota> optDestino = mRepo.findById(idMascotaDestino);
+            if (optDestino.isEmpty()) {
+                throw new IllegalArgumentException("No existe la mascota con id: " + idMascotaDestino);
+            }
+
+            Visita visita = optVisita.get();
+            Mascota original = visita.getMascota();
+            Mascota destino = optDestino.get();
+
+            original.removeVisita(visita);
+            destino.addVisita(visita);
+
+            recalcularUltimaVisita(original);
+            recalcularUltimaVisita(destino);
+
+            tx.commit();
+            return "Visita movida de " + original.getNombre() + " a " + destino.getNombre() + " : " + visita;
+
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
+    }
+
+    private void recalcularUltimaVisita(Mascota mascota) {
+        mascota.setUltimaVisita(null);
+        for (Visita visita : mascota.getVisitas()) {
+            if (mascota.getUltimaVisita() == null
+                    || visita.getFecha().isAfter(mascota.getUltimaVisita())) {
+                mascota.setUltimaVisita(visita.getFecha());
+            }
+        }
+    }
 }
