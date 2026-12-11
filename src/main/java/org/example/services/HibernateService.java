@@ -8,6 +8,8 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 public class HibernateService {
@@ -132,6 +134,35 @@ public class HibernateService {
 
             tx.commit();
             return "Visita movida de " + original.getNombre() + " a " + destino.getNombre() + " : " + visita;
+
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
+    }
+
+    /**
+     * H9. Lista las visitas cuyo importe supera el importe dado,
+     * ordenadas de mayor a menor importe.
+     *
+     * @param importeMinimo importe que tienen que superar
+     * @return visitas encontradas (cada una con su mascota)
+     */
+    public List<Visita> visitasCaras(BigDecimal importeMinimo) {
+
+        if (importeMinimo == null) {
+            throw new IllegalArgumentException("El importe no puede ser nulo");
+        }
+
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            List<Visita> visitas = vRepo.findByImporteMayorQue(importeMinimo);
+
+            tx.commit();
+            return visitas;
 
         } catch (RuntimeException ex) {
             if (tx.isActive()) {

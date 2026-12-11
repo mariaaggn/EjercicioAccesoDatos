@@ -79,5 +79,12 @@ public class Main {
         Mascota fichaCoco = hibernateService.buscarFichaCompleta(2);
         System.out.println(fichaCoco);
         fichaCoco.getVisitas().forEach(System.out::println);
+
+        System.out.println("=== H9 visitasCaras ===");
+        List<Visita> caras = hibernateService.visitasCaras(new BigDecimal("20.00"));
+        for (Visita v : caras) {
+            System.out.println(v.getFecha() + " - " + v.getMotivo() + " - " + v.getImporte()
+                    + " - " + v.getMascota().getNombre() + " - " + v.getMascota().getNombreDueno());
+        }
     }
 }

@@ -4,13 +4,11 @@ import org.example.models.Visita;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Repositorio de Visita sobre Hibernate.
- * Usa getCurrentSession(); NO abre ni cierra transacciones: eso lo hace el servicio.
- */
+
 public class VisitaRepository implements Repository<Visita,Integer> {
 
     private final SessionFactory sessionFactory;
@@ -53,5 +51,14 @@ public class VisitaRepository implements Repository<Visita,Integer> {
     @Override
     public void delete(Visita entity) {
         this.sessionFactory.getCurrentSession().remove(entity);
+    }
+
+    public List<Visita> findByImporteMayorQue(BigDecimal importe) {
+        return this.sessionFactory.getCurrentSession()
+                .createQuery(
+                        "FROM Visita v JOIN FETCH v.mascota WHERE v.importe > :importe ORDER BY v.importe DESC",
+                        Visita.class)
+                .setParameter("importe", importe)
+                .getResultList();
     }
 }
