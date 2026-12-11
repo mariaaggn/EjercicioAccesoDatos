@@ -7,10 +7,7 @@ import org.hibernate.SessionFactory;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Repositorio de Mascota sobre Hibernate.
- * Usa getCurrentSession(); NO abre ni cierra transacciones: eso lo hace el servicio.
- */
+
 public class MascotaRepository implements Repository<Mascota,Integer> {
 
     private final SessionFactory sessionFactory;
@@ -55,7 +52,6 @@ public class MascotaRepository implements Repository<Mascota,Integer> {
         this.sessionFactory.getCurrentSession().remove(entity);
     }
 
-    /** Busca una mascota por id con todas sus visitas ya cargadas. */
     public Optional<Mascota> findByIdConVisitas(Integer id) {
         return this.sessionFactory.getCurrentSession()
                 .createQuery("FROM Mascota m LEFT JOIN FETCH m.visitas WHERE m.id = :id", Mascota.class)
