@@ -16,6 +16,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 public class JdbcService {
@@ -122,6 +123,15 @@ public class JdbcService {
         } catch (IllegalStateException e) {
             System.out.println("No se registró la visita. " + e.getMessage());
         }
+    }
+
+    /**
+     * H5. Devuelve el importe total facturado por cada mascota.
+     *
+     * @return cada mascota con su importe total
+     */
+    public Map<MascotaJdbc, BigDecimal> facturacionPorMascota() {
+        return mascotaDAO.facturacionPorMascota();
     }
 
     /**
