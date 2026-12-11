@@ -7,6 +7,8 @@ import org.example.models.MascotaJson;
 import org.example.services.FicherosService;
 import org.example.services.JdbcService;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 public class MainJdbc {
@@ -17,11 +19,18 @@ public class MainJdbc {
 
         var mascotaDAO = new MascotaJdbcDAO(DataSourceFactory.getDataSource());
         var visitaDAO = new VisitaJdbcDAO(DataSourceFactory.getDataSource());
-        JdbcService jdbcService = new JdbcService(mascotaDAO, visitaDAO);
+        JdbcService jdbcService = new JdbcService(DataSourceFactory.getDataSource(), mascotaDAO, visitaDAO);
 
         System.out.println("=== H3 importarMascotas ===");
         System.out.println("Primera vez: " + jdbcService.importarMascotas(mascotas) + " mascotas insertadas");
         System.out.println("Segunda vez: " + jdbcService.importarMascotas(mascotas) + " mascotas insertadas");
+
+        mascotaDAO.findAll().forEach(System.out::println);
+        visitaDAO.findAll().forEach(System.out::println);
+
+        System.out.println("=== H4 registrarVisita ===");
+        jdbcService.registrarVisita(1L, LocalDate.of(2025, 2, 10), "Revisión", new BigDecimal("25.00"));
+        jdbcService.registrarVisita(999L, LocalDate.of(2025, 2, 10), "Revisión", new BigDecimal("25.00"));
 
         mascotaDAO.findAll().forEach(System.out::println);
         visitaDAO.findAll().forEach(System.out::println);
