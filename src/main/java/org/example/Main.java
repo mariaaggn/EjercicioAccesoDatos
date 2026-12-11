@@ -58,5 +58,10 @@ public class Main {
         mascota.addVisita(visita);
 
         System.out.println(hibernateService.guardarMascotaConVisitas(mascota));
+
+        System.out.println("=== H7 buscarFichaCompleta ===");
+        Mascota ficha = hibernateService.buscarFichaCompleta(1);
+        System.out.println(ficha);
+        ficha.getVisitas().forEach(System.out::println);
     }
 }

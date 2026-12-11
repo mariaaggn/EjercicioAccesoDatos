@@ -8,6 +8,8 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 
+import java.util.Optional;
+
 public class HibernateService {
 
     private final SessionFactory sf;
@@ -52,6 +54,37 @@ public class HibernateService {
 
             tx.commit();
             return "Mascota guardada con id " + guardada.getId() + " : " + guardada;
+
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
+    }
+
+    /**
+     * H7. Devuelve la ficha completa de una mascota con todas sus visitas.
+     *
+     * @param id id de la mascota
+     * @return la mascota con sus visitas cargadas
+     */
+    public Mascota buscarFichaCompleta(Integer id) {
+
+        if (id == null) {
+            throw new IllegalArgumentException("El id no puede ser nulo");
+        }
+
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            Optional<Mascota> opt = mRepo.findByIdConVisitas(id);
+            if (opt.isEmpty()) {
+                throw new IllegalArgumentException("No existe la mascota con id: " + id);
+            }
+
+            tx.commit();
+            return opt.get();
 
         } catch (RuntimeException ex) {
             if (tx.isActive()) {
